@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1019b8">
+    <meta name="apple-mobile-web-app-title" content="Auburn Photos">
+    <title>Auburn Driver Photos</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="capture-panel">
+        <div class="brand-row">
+          <div>
+            <p class="eyebrow">Field photos</p>
+            <h1>Photo Email</h1>
+          </div>
+          <div class="status-pill ready">Auburn</div>
+        </div>
+
+        <div id="modePicker" class="mode-picker is-choosing" role="group" aria-label="Choose a photo form">
+          <button type="button" id="deliveryMode" aria-pressed="false" aria-controls="emailForm">Delivery Photos</button>
+          <button type="button" id="palletMode" aria-pressed="false" aria-controls="palletForm">Pallet Pickup</button>
+        </div>
+
+        <form id="emailForm" class="upload-form" aria-label="Delivery photos" novalidate hidden>
+          <div class="field needs-attention">
+            <label for="workOrder">Work order (required) <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="workOrder" name="workOrder" autocomplete="off" inputmode="text" placeholder="S12345, PR-12345, CF..." aria-describedby="workOrderHint" required>
+            <p id="workOrderHint" class="field-hint">Enter the work order number.</p>
+          </div>
+
+          <label class="field">
+            <span>Driver name</span>
+            <input id="driverName" name="driverName" autocomplete="name" placeholder="Optional">
+          </label>
+
+          <label class="field">
+            <span>Notes</span>
+            <textarea id="notes" name="notes" rows="4" placeholder="Optional"></textarea>
+          </label>
+
+          <section class="instruction-box">
+            <h2>Photo Guidelines</h2>
+            <ul>
+              <li>Take a full delivery photo first.</li>
+              <li>Use close-ups only for product counts, damage, labels, or important details.</li>
+              <li>Send all photos needed to clearly document the delivery.</li>
+            </ul>
+          </section>
+
+          <button id="submitButton" type="submit">Open Gmail</button>
+          <button id="defaultEmailButton" class="secondary-button" type="button">Open Default Email</button>
+        </form>
+
+        <form id="palletForm" class="upload-form" aria-label="Pallet pickup" novalidate hidden>
+          <fieldset class="pickup-options pallet-section">
+            <legend>Pickup outcome (required) <span class="required-mark" aria-hidden="true">*</span></legend>
+            <label><input type="radio" name="outcome" value="picked" aria-describedby="outcomeHint" required> Picked up</label>
+            <label><input type="radio" name="outcome" value="missed" aria-describedby="outcomeHint" required> Couldn't pick up</label>
+            <p id="outcomeHint" class="field-hint" hidden>Select one pickup option.</p>
+          </fieldset>
+          <div class="field pallet-section">
+            <label for="palletCustomer">Customer name (required) <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="palletCustomer" name="customer" maxlength="120" autocomplete="off" required>
+            <p id="customerHint" class="field-hint" hidden>Enter the customer name.</p>
+          </div>
+          <div class="field pallet-section">
+            <label for="palletRt">RT number (when available) <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="palletRt" name="rt" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="RT-12345" required>
+            <span class="rt-divider" aria-hidden="true">OR</span>
+            <label class="no-rt-choice"><input type="checkbox" name="noRt"> No RT number available</label>
+            <p id="rtHint" class="field-hint" hidden>Enter an RT number or check "No RT number available."</p>
+          </div>
+          <label class="field pallet-section"><span>Description (optional)</span>
+            <textarea name="description" rows="3"></textarea>
+          </label>
+          <section class="instruction-box">
+            <h2>Pallet photo required <span class="required-mark" aria-hidden="true">*</span></h2>
+            <p>Attach a photo of the pallets or, if pickup wasn't possible, the pickup location. Send delivery photos separately.</p>
+          </section>
+          <button type="submit">Open Gmail</button>
+          <button id="palletDefaultEmail" class="secondary-button" type="button">Open Default Email</button>
+        </form>
+
+        <section id="sentPanel" class="sent-panel" hidden>
+          <div class="sent-mark">✓</div>
+          <h2>Email Ready</h2>
+          <p id="sentMessage"></p>
+          <section class="instruction-box compact">
+            <h3>Before You Send</h3>
+            <ul id="deliveryChecklist">
+              <li>Attach the full delivery photo.</li>
+              <li>Add close-ups only when they help show counts, damage, or details.</li>
+              <li>Send all photos needed to clearly document the delivery.</li>
+              <li>After sending, return here and tap Start Another only for the next work order.</li>
+            </ul>
+            <p id="palletChecklist" hidden>Attach at least one photo from this pallet stop, even if you couldn't pick up. Then send the email.</p>
+          </section>
+          <div class="sent-actions">
+            <button id="startAnotherButton" type="button">Start Another</button>
+            <button id="reopenEmailButton" class="secondary-button" type="button">Reopen</button>
+          </div>
+        </section>
+
+        <div id="result" class="result" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="./app.js?v=auburn-1" defer></script>
+  </body>
+</html>
