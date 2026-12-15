@@ -1,14 +1,9 @@
-// Only the intake mailbox receives original pallet and RT reports.
+// Every original goes to intake. The office receives a new message from the processor.
 const PHOTO_INBOX = 'louie.fisher+auburn@taylormetal.com';
-const EMAIL_RECIPIENTS = [PHOTO_INBOX, 'AuburnDeliveries@taylormetal.com'];
 const PENDING_EMAIL_KEY = 'auburn-driver-photo-email-pending-v1';
 
 function normalizeOrderText(value) {
   return value.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u00a0\u202f]/g, ' ').trim();
-}
-
-function hasReturn(order) {
-  return /\bRT[ \t-]*(?:S[ \t-]*)?\d/i.test(normalizeOrderText(order).replace(/\+/g, ' '));
 }
 
 const form = document.querySelector('#emailForm');
@@ -207,35 +202,26 @@ reopenEmailButton.addEventListener('click', () => {
   }
 });
 
-function buildMailto({ recipients, cc = [], subject, body }) {
+function buildMailto({ subject, body }) {
   const params = new URLSearchParams({
     subject,
     body
   });
 
-  if (cc.length > 0) {
-    params.set('cc', cc.join(','));
-  }
-
-  return `mailto:${recipients.map(encodeURIComponent).join(',')}?${params.toString().replace(/\+/g, '%20')}`;
+  return `mailto:${encodeURIComponent(PHOTO_INBOX)}?${params.toString().replace(/\+/g, '%20')}`;
 }
 
-function buildGmailUrl({ recipients, cc = [], subject, body }) {
+function buildGmailUrl({ subject, body }) {
   const gmailParams = new URLSearchParams({
-    to: recipients.join(','),
+    to: PHOTO_INBOX,
     su: subject,
     body
   });
   const appParams = new URLSearchParams({
-    to: recipients.join(','),
+    to: PHOTO_INBOX,
     subject,
     body
   });
-
-  if (cc.length > 0) {
-    gmailParams.set('cc', cc.join(','));
-    appParams.set('cc', cc.join(','));
-  }
 
   const webQuery = gmailParams.toString().replace(/\+/g, '%20');
   const webGmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&' + webQuery;
@@ -298,10 +284,9 @@ function showPendingEmailIfNeeded() {
 }
 
 function showPendingEmail(pendingEmail) {
-  // Rebuild with Auburn's current recipients. Never follow a stored URL.
+  // Rebuild from the form text. Old saved URLs or recipient fields could expose the driver.
   const pallet = pendingEmail.kind === 'pallet';
   const draft = {
-    recipients: pallet || hasReturn(pendingEmail.workOrder) ? [PHOTO_INBOX] : EMAIL_RECIPIENTS,
     subject: pendingEmail.subject,
     body: pendingEmail.body
   };
