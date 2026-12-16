@@ -116,8 +116,8 @@ h1 {
 }
 .result:empty { margin: 0; }
 
-.pickup-options { border: 0; padding: 0; margin: 0; min-width: 0; }
-.pickup-options legend { font-weight: 700; margin-bottom: 8px; }
+.pickup-options, .pallet-details { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pallet-section legend { font-weight: 700; margin-bottom: 8px; }
 .pallet-section {
   border-bottom: 1px solid #9ba5b3;
   padding-bottom: 16px;
@@ -139,17 +139,18 @@ h1 {
 .pickup-options label:has(:checked), .no-rt-choice:has(:checked) { border-color: var(--blue); background: var(--blue-soft); }
 .pickup-options input, .no-rt-choice input { width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--blue); }
 #palletRt:disabled { background: var(--panel); color: var(--muted); }
-.rt-divider {
+.or-divider {
   display: flex;
   align-items: center;
-  justify-self: center;
+  width: fit-content;
+  margin-inline: auto;
   gap: 12px;
   color: #394353;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.25;
 }
-.rt-divider::before, .rt-divider::after {
+.or-divider::before, .or-divider::after {
   content: "";
   width: 2.75rem;
   border-top: 1px solid #a2aab4;
@@ -177,9 +178,31 @@ h1 {
 
 .pallet-section .field-hint { color: var(--muted); }
 .pickup-options .field-hint { margin-top: 6px; }
-.pickup-options.needs-attention legend,
+.pallet-details .field-hint { margin-bottom: 12px; }
+.pallet-details .or-divider { margin-block: 8px; }
+.pallet-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pallet-counts label {
+  text-align: center;
+  font-weight: 700;
+  color: var(--blue-2);
+}
+.pallet-counts input {
+  display: block;
+  margin-top: 6px;
+  padding-inline: 4px;
+  text-align: center;
+  font-size: 1.25rem;
+}
+.pallet-details :is(input, textarea)::placeholder { color: #6b7280; font-weight: 400; }
+.pallet-section.needs-attention legend,
+.pallet-details label:has([aria-describedby="palletDetailsHint"]),
 .field.needs-attention > label { color: var(--danger); }
 .pickup-options.needs-attention label,
+.pallet-details [aria-describedby="palletDetailsHint"],
 .field.needs-attention > input {
   background: #fff4f2;
   border-color: var(--danger);

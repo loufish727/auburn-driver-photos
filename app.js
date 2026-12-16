@@ -50,14 +50,15 @@ document.querySelector('#palletDefaultEmail').addEventListener('click', () => st
 palletForm.addEventListener('input', updatePalletFields);
 workOrderInput.addEventListener('input', updateWorkOrderField);
 
-function markField(controls, hintId, needsAttention, attempted) {
+function markField(controls, hintId, needsAttention, attempted, invalidControls) {
   const hint = document.getElementById(hintId);
   hint.hidden = !needsAttention;
   hint.parentElement.classList.toggle('needs-attention', needsAttention);
   for (const control of controls) {
-    if (needsAttention) control.setAttribute('aria-describedby', hintId);
+    const showHint = needsAttention && (!invalidControls || invalidControls.includes(control));
+    if (showHint) control.setAttribute('aria-describedby', hintId);
     else control.removeAttribute('aria-describedby');
-    if (needsAttention && attempted) control.setAttribute('aria-invalid', 'true');
+    if (showHint && attempted) control.setAttribute('aria-invalid', 'true');
     else control.removeAttribute('aria-invalid');
   }
 }
@@ -68,6 +69,34 @@ function updateWorkOrderField() {
   return value;
 }
 
+function readPalletDetails(elements) {
+  const counts = [];
+  const invalid = [];
+  const lines = [];
+  for (const feet of [10, 20, 30]) {
+    const field = elements['pallet' + feet];
+    counts.push(field);
+    const raw = field.value.trim();
+    if (!raw) continue;
+    const count = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(count)) invalid.push(field);
+    else if (count > 0) lines.push(count + ' x ' + feet + ' ft ' + (count === 1 ? 'pallet' : 'pallets'));
+  }
+
+  const other = elements.description.value.trim();
+  const description = lines.length
+    ? lines.join(', ') + (other ? '\nOther: ' + other : '')
+    : other;
+  const controls = [...counts, elements.description];
+  document.getElementById('palletDetailsHint').textContent = invalid.length
+    ? 'Use whole numbers of 0 or more for pallet counts.'
+    : 'Enter at least one count above 0 or fill in Other.';
+  const emptyTarget = elements.outcome.value === 'missed' ? elements.description : counts[0];
+  const firstMissing = invalid[0] || (description ? null : emptyTarget);
+  markField(controls, 'palletDetailsHint', !!firstMissing, palletSubmitAttempted, invalid.length ? invalid : controls);
+  return { description, firstMissing };
+}
+
 function updatePalletFields() {
   const { customer, rt, outcome, noRt } = palletForm.elements;
   rt.disabled = noRt.checked;
@@ -75,33 +104,35 @@ function updatePalletFields() {
   if (noRt.checked) rt.value = '';
   const name = customer.value.trim();
   const input = normalizeOrderText(rt.value).toUpperCase().replace(/(\d)([A-Z])$/, '$1-$2');
-  const match = input.match(/^(?:RT[ -]?)?(\d+(?:-[A-Z])?)$/);
+  const match = input.match(/^(?:RT\s*-?\s*(S)?\s*)?(\d+(?:-[A-Z])?)$/);
   const badRt = !noRt.checked && !match;
   document.getElementById('rtHint').textContent = input
-    ? 'Enter an RT number such as RT-12345, or check "No RT number available."'
+    ? 'Enter RT-12345 or RT-S123456, or check "No RT number available."'
     : 'Enter an RT number or check "No RT number available."';
   markField(outcome, 'outcomeHint', !outcome.value, palletSubmitAttempted);
   markField([customer], 'customerHint', !name, palletSubmitAttempted);
   markField([rt, noRt], 'rtHint', badRt, palletSubmitAttempted);
+  const details = readPalletDetails(palletForm.elements);
   return {
-    firstMissing: !outcome.value ? outcome[0] : !name ? customer : badRt ? rt : null,
-    customer: name, rt: match ? 'RT-' + match[1] : ''
+    firstMissing: !outcome.value ? outcome[0] : !name ? customer : badRt ? rt : details.firstMissing,
+    customer: name, rt: match ? 'RT-' + (match[1] || '') + match[2] : '',
+    description: details.description
   };
 }
 
 function stagePallet(openMode) {
   palletSubmitAttempted = true;
-  const { firstMissing, customer, rt } = updatePalletFields();
+  const { firstMissing, customer, rt, description } = updatePalletFields();
   if (firstMissing) {
     firstMissing.focus();
-    firstMissing.closest('.pickup-options, .field').scrollIntoView({ block: 'center' });
+    firstMissing.closest('.pallet-section').scrollIntoView({ block: 'center' });
     return;
   }
-  const { outcome, description } = palletForm.elements;
+  const { outcome } = palletForm.elements;
 
   const draft = buildPalletDraft({
     missed: outcome.value === 'missed', customer, rt,
-    description: description.value.trim(), now: new Date()
+    description, now: new Date()
   });
   openDraft(openMode, draft, { kind: 'pallet', title: draft.title });
 }

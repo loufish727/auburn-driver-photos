@@ -8,7 +8,7 @@
     <title>Auburn Driver Photos</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=auburn-3">
   </head>
   <body>
     <main class="app-shell">
@@ -23,7 +23,7 @@
 
         <div id="modePicker" class="mode-picker is-choosing" role="group" aria-label="Choose a photo form">
           <button type="button" id="deliveryMode" aria-pressed="false" aria-controls="emailForm">Delivery Photos</button>
-          <button type="button" id="palletMode" aria-pressed="false" aria-controls="palletForm">Pallet Pickup</button>
+          <button type="button" id="palletMode" aria-pressed="false" aria-controls="palletForm">Pallets &amp; Returns</button>
         </div>
 
         <form id="emailForm" class="upload-form" aria-label="Delivery photos" novalidate hidden>
@@ -56,7 +56,7 @@
           <button id="defaultEmailButton" class="secondary-button" type="button">Open Default Email</button>
         </form>
 
-        <form id="palletForm" class="upload-form" aria-label="Pallet pickup" novalidate hidden>
+        <form id="palletForm" class="upload-form" aria-label="Pallets &amp; Returns" novalidate hidden>
           <fieldset class="pickup-options pallet-section">
             <legend>Pickup outcome (required) <span class="required-mark" aria-hidden="true">*</span></legend>
             <label><input type="radio" name="outcome" value="picked" aria-describedby="outcomeHint" required> Picked up</label>
@@ -70,14 +70,24 @@
           </div>
           <div class="field pallet-section">
             <label for="palletRt">RT number (when available) <span class="required-mark" aria-hidden="true">*</span></label>
-            <input id="palletRt" name="rt" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="RT-12345" required>
-            <span class="rt-divider" aria-hidden="true">OR</span>
+            <input id="palletRt" name="rt" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="RT-12345 or RT-S123456" required>
+            <span class="or-divider" aria-hidden="true">OR</span>
             <label class="no-rt-choice"><input type="checkbox" name="noRt"> No RT number available</label>
             <p id="rtHint" class="field-hint" hidden>Enter an RT number or check "No RT number available."</p>
           </div>
-          <label class="field pallet-section"><span>Description (optional)</span>
-            <textarea name="description" rows="3"></textarea>
-          </label>
+          <fieldset class="pallet-details pallet-section">
+            <legend>Pallet details (required) <span class="required-mark" aria-hidden="true">*</span></legend>
+            <p id="palletDetailsHint" class="field-hint">Enter at least one count above 0 or fill in Other.</p>
+            <div class="pallet-counts">
+              <label>10 ft<input name="pallet10" aria-label="10 ft pallet count" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></label>
+              <label>20 ft<input name="pallet20" aria-label="20 ft pallet count" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></label>
+              <label>30 ft<input name="pallet30" aria-label="30 ft pallet count" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></label>
+            </div>
+            <span class="or-divider" aria-hidden="true">OR</span>
+            <label class="field">Other
+              <textarea name="description" rows="2" placeholder="Other return"></textarea>
+            </label>
+          </fieldset>
           <section class="instruction-box">
             <h2>Pallet photo required <span class="required-mark" aria-hidden="true">*</span></h2>
             <p>Attach a photo of the pallets or, if pickup wasn't possible, the pickup location. Send delivery photos separately.</p>
@@ -109,6 +119,6 @@
         <div id="result" class="result" role="status" aria-live="polite"></div>
       </section>
     </main>
-    <script src="./app.js?v=auburn-2" defer></script>
+    <script src="./app.js?v=auburn-3" defer></script>
   </body>
 </html>
